@@ -1,14 +1,18 @@
 [workspace]
 name = "HydrologicalTwinAlphaSeries"
-version = "1.2.3"
+version = "1.2.4"
 channels = ["conda-forge"]
 platforms = ["linux-64"]
 
 # A standalone cgitsync from the ComplexGitSync HT-BETA line, for the developer:
-# `pixi run -e dev cgitsync <command>` (the package's own entry point, no task here).
+# `pixi run cgitsync <command>`: the `cgitsync` task below lives in the dev feature, so pixi
+# runs it in the dev environment (`pixi run -e dev cgitsync` is the same).
 # pixi.lock pins its commit; `pixi update complexgitsync` moves it to the line's tip.
 [feature.dev.pypi-dependencies]
 complexgitsync = { git = "https://github.com/flipoyo/ComplexGitSync.git", branch = "HT-BETA" }
+
+[feature.dev.tasks]
+cgitsync = "cgitsync"
 
 [environments]
 dev = ["dev"]

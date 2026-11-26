@@ -522,8 +522,8 @@ packages:
   requires_python: '>=3.11'
 - pypi: ./
   name: hydrologicaltwinalphaseries
-  version: 1.2.3
-  sha256: 8f2ab6de4888101d4d1c8b38c4b9400eab88d44b09f6774e8dd2a007afbea65f
+  version: 1.2.4
+  sha256: 1b43d12f585814224dbb04d065163ff5d2cfb8eda49d321631e78514fb770daf
   requires_dist:
   - geopandas>=1.1.2,<2
   - matplotlib>=3.10.8,<4
