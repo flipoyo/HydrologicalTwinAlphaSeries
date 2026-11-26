@@ -39,8 +39,8 @@
 # .cgitsync is cgitsync's own directory, not a mount; only its .memory is (cgitsync >= 8.7.1).
 # The planning surface (short tickets, planning tickets, archive) is .agent/.local/.dev/DevTickets.
 
-environment_root = "root"
-environment = { tools = { python = "3.11", git = "2.30", pixi = "0.65" }, manifests = ["pyproject.toml"] }
+# Minimum tool versions: `cgitsync env check` fails, and install warns, below them.
+environment = { tools = { python = "3.11", git = "2.30", pixi = "0.65" } }
 
 project = { name = "HydrologicalTwinAlphaSeries", default_branch = "HT-BETA" }
 
