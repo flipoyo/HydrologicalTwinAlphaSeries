@@ -192,6 +192,7 @@ BACKLOG = ROOT / "docs" / "TODO.md"
 def _markdown_docs() -> list[Path]:
     docs = [README, *sorted((ROOT / "docs").glob("*.md")), ROOT / "tests" / "README.md"]
     docs += sorted(PKG.rglob("*.md"))
+    docs += sorted((ROOT / "tutorials").glob("*.md"))
     docs = [p for p in docs if p != BACKLOG]
     return [p for p in docs if p.is_file()]
 

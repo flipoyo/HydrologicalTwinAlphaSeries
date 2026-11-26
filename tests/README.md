@@ -36,7 +36,7 @@ graph LR
 
 | Directory | Holds |
 |---|---|
-| `tests/unit/` | Pure unit and facade tests, with `services/` and `tools/` subpackages. Among them: `test_qgis_free.py`, the guard that no module under `src/` imports QGIS or PyQt, and `test_docs_sync.py`, the drift tests that hold the documents to `src/`. |
+| `tests/unit/` | Pure unit and facade tests, with `services/` and `tools/` subpackages. Among them: `test_qgis_free.py`, the guard that no module under `src/` imports QGIS or PyQt, and `test_docs_sync.py`, the drift tests that hold the documents to `src/`, and `test_tutorials.py`, which checks the tutorial index and structure and runs the tutorials' Python blocks when `CWAQS_FIXTURE_ROOT` is set. |
 | `tests/integration/` | The facade lifecycle, and smoke runs on real CaWaQS meshes. |
 
 ```bash

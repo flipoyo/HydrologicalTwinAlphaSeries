@@ -136,6 +136,7 @@ the whole framework and says which part of it HTAS implements.
 
 ## Further reading
 
+- [tutorials/](tutorials/README.md): worked tutorials, and the rules they follow.
 - [docs/api_capabilities.md](docs/api_capabilities.md): everything HTAS can
   do, at each of its three levels.
 - [docs/api_examples.md](docs/api_examples.md): short examples to copy.
