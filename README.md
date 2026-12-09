@@ -1,4 +1,4 @@
-# HydrologicalTwinAlphaSeries v1.2.4
+# HydrologicalTwinAlphaSeries v1.2.5
 
 ## The first implementation of HydrologicalTwin: the scientific backend of CaWaQS-ViZ
 
