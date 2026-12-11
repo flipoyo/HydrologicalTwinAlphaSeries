@@ -71,7 +71,7 @@ HTAS can be driven at three levels:
 | Use case | Main entry points | Read |
 |---|---|---|
 | Find a project's compartments, years and layers from its CaWaQS outputs | `htas detect run`, `htas detect neighbors` | [API capabilities](docs/api_capabilities.md#command-line-l0) |
-| Build a twin and list what it holds | `htas describe`, `HydrologicalTwinClient.build` | [API examples](docs/api_examples.md) |
+| Build a twin and list what it holds | `htas describe`, `HydrologicalTwinClient.build` | [Tutorial 1](tutorials/01_first_twin.md), [API examples](docs/api_examples.md) |
 | Plot the water budget of a compartment | `htas budget barplot`, `budget_barplot` | [API capabilities](docs/api_capabilities.md#client-operations-l1) |
 | Plot the hydrological regime at observation points | `htas regime show`, `hydrological_regime` | [API capabilities](docs/api_capabilities.md#client-operations-l1) |
 | Map the water balance or the aquifer budget | `htas map watbal`, `htas map aq`, `spatial_map_watbal`, `spatial_map_aq` | [API capabilities](docs/api_capabilities.md#client-operations-l1) |

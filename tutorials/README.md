@@ -15,8 +15,8 @@ list what it can do. A tutorial instead walks one use case from start to
 end, on data you can fetch.
 
 **What you will find.** The rules a tutorial follows, and the list of
-tutorials. The list is empty for now: the tutorials run on a public test
-case that is not yet available, and none is written before it.
+tutorials. The first tutorial runs on the public `cwv-gis-testcase`; the
+others follow.
 
 **Who it is for.** Anyone new to HTAS.
 
@@ -27,7 +27,7 @@ the order of the list once it has entries.
 graph LR
     README["README.md<br/>use cases"] --> IDX["tutorials/README.md<br/>YOU ARE HERE"]
     IDX --> TPL["_template.md"]
-    IDX -.->|"to come"| T1["01 — first twin"]
+    IDX --> T1["01 — first twin"]
     T1 --> REF["docs/<br/>the reference"]
 
     classDef here fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
@@ -52,4 +52,4 @@ graph LR
 
 ## The tutorials
 
-None yet.
+1. [First twin](01_first_twin.md): detect, build and describe a twin.

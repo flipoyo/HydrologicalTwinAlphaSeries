@@ -87,6 +87,13 @@ pixi run test tests/integration/test_cwv_gis_smoke.py -v
 The fixture is pinned by a git tag, `v0.1-cwv-gis-smoke-CI`, because tags
 do not move. To use a newer version of the test case, change the tag here.
 
+### Using the fixture in the tutorials
+
+The tutorials in [tutorials/](../tutorials/README.md) run on the same
+fixture and do not repeat this recipe: fetch it as above, set
+`CWAQS_FIXTURE_ROOT`, and `pixi run test tests/unit/test_tutorials.py` runs
+their Python blocks.
+
 ### What ages
 
 - **The fixture tag**, above, when the test case evolves.
