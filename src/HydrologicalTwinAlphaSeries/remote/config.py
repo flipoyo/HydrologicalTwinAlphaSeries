@@ -20,6 +20,7 @@ from ..services.public import FileGeoProvider
 DEFAULT_CONFIG_FILE = "htas-server.toml"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
+DEFAULT_TEMP_SUBDIR = "cache"
 
 _REQUIRED_KEYS = ("project_name", "out_caw", "geometry_config", "start_year", "end_year")
 
@@ -34,6 +35,7 @@ class ServerConfig:
     start_year: int
     end_year: int
     work_root: str
+    temp_directory: str = ""
     obs_dir: str = ""
     regime: str = "Transient"
     ids_compartments: Optional[List[int]] = None
@@ -51,7 +53,11 @@ def _path(value: Any, base: Path) -> str:
 
 
 def load_server_config(path: str | Path) -> ServerConfig:
-    """Read and check ``htas-server.toml``; create the work root if absent.
+    """Read and check ``htas-server.toml``; create the work root and the cache folder if absent.
+
+    ``[server] temp_directory`` is where the twin keeps its decoded ``.npy``
+    cache. It defaults to ``<work_root>/cache`` and is never the CaWaQS output
+    directory: a served twin writes nothing under ``out_caw``.
 
     :raises FileNotFoundError: the file does not exist.
     :raises ValueError: a required key is missing or has the wrong type.
@@ -87,13 +93,28 @@ def load_server_config(path: str | Path) -> ServerConfig:
     work_root = Path(_path(server["work_root"], base))
     work_root.mkdir(parents=True, exist_ok=True)
 
+    out_caw = _path(data["out_caw"], base)
+    temp_value = server.get("temp_directory")
+    if temp_value in (None, ""):
+        temp_directory = work_root / DEFAULT_TEMP_SUBDIR
+    else:
+        temp_directory = Path(_path(temp_value, base))
+    out_caw_path = Path(out_caw).resolve()
+    if temp_directory.resolve() == out_caw_path or out_caw_path in temp_directory.resolve().parents:
+        raise ValueError(
+            f"{file}: 'server.temp_directory' must not be inside 'out_caw' ({out_caw}): "
+            "the server writes nothing under the CaWaQS outputs"
+        )
+    temp_directory.mkdir(parents=True, exist_ok=True)
+
     return ServerConfig(
         project_name=str(data["project_name"]),
-        out_caw=_path(data["out_caw"], base),
+        out_caw=out_caw,
         geometry_config=_path(data["geometry_config"], base),
         start_year=data["start_year"],
         end_year=data["end_year"],
         work_root=str(work_root),
+        temp_directory=str(temp_directory),
         obs_dir=_path(data.get("obs_dir", ""), base),
         regime=str(data.get("regime", "Transient")),
         ids_compartments=list(ids) if ids is not None else None,
@@ -141,6 +162,8 @@ def build_client(cfg: ServerConfig) -> HydrologicalTwinClient:
             "config_proj": config_proj,
             "out_caw_directory": cfg.out_caw,
             "obs_directory": cfg.obs_dir,
+            # the .npy cache goes here, never into out_caw
+            "temp_directory": cfg.temp_directory,
         },
         load_kwargs=load,
     )

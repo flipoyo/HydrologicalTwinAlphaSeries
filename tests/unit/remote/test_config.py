@@ -47,6 +47,51 @@ def test_relative_work_root_is_created_beside_the_file(tmp_path):
     assert (tmp_path / "work").is_dir()
 
 
+def test_temp_directory_defaults_to_work_root_cache(tmp_path):
+    cfg = load_server_config(_write(tmp_path, MINIMAL))
+    assert cfg.temp_directory == str((tmp_path / "work" / "cache").resolve())
+    assert (tmp_path / "work" / "cache").is_dir()
+
+
+def test_temp_directory_is_read_from_server_table(tmp_path):
+    text = MINIMAL + 'temp_directory = "npy_cache"\n'
+    cfg = load_server_config(_write(tmp_path, text))
+    assert cfg.temp_directory == str((tmp_path / "npy_cache").resolve())
+    assert (tmp_path / "npy_cache").is_dir()
+
+
+@pytest.mark.parametrize("temp", ["/data/OUT_CAW", "/data/OUT_CAW/cache"])
+def test_temp_directory_inside_out_caw_is_refused(tmp_path, temp):
+    text = MINIMAL + f'temp_directory = "{temp}"\n'
+    with pytest.raises(ValueError, match="temp_directory"):
+        load_server_config(_write(tmp_path, text))
+
+
+def test_build_client_passes_temp_directory(tmp_path, monkeypatch):
+    out_caw = tmp_path / "OUT_CAW"
+    out_caw.mkdir()
+    geom = tmp_path / "geom.json"
+    geom.write_text("{}", encoding="utf-8")
+    text = (MINIMAL.replace("/data/OUT_CAW", str(out_caw))
+            .replace("/data/geom.json", str(geom)))
+    cfg = load_server_config(_write(tmp_path, text))
+
+    seen = {}
+
+    def fake_build(metadata, *, configure_kwargs, load_kwargs):
+        seen.update(configure_kwargs)
+        return "client"
+
+    from HydrologicalTwinAlphaSeries.remote import config as remote_config
+
+    monkeypatch.setattr(remote_config.ConfigGeometry, "fromJsonFile", staticmethod(lambda p: "geom"))
+    monkeypatch.setattr(remote_config.ConfigProject, "fromDict", staticmethod(lambda d: "proj"))
+    monkeypatch.setattr(remote_config.HydrologicalTwinClient, "build", staticmethod(fake_build))
+    assert build_client(cfg) == "client"
+    assert seen["temp_directory"] == cfg.temp_directory
+    assert seen["out_caw_directory"] == str(out_caw)
+
+
 def test_full_config(tmp_path):
     text = MINIMAL.replace("[server]", 'ids_compartments = [1, 3]\nregime = "Steady"\n\n'
                            '[layers]\n"WATBAL_RES1" = "gis/watbal.shp"\n\n[server]')

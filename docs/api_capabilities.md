@@ -266,4 +266,6 @@ Pass it as `geo_provider` to `load`; `htas` builds one from `--layer`.
 
 ## Transport
 
-HTAS is a Python library and a command line. It has no HTTP interface.
+HTAS is a Python library, a command line and, since 1.3.0, an HTTP server.
+The server, `remote/`, serves one preloaded client and exposes
+`mask_internal_values` in GeoPackage mode; see [remote.md](remote.md).

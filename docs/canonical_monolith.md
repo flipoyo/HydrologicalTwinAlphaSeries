@@ -23,6 +23,7 @@ writing it.
 ```mermaid
 graph TD
     CLI["cli/ · L0"] --> C["ht/client/ · L1"]
+    REM["remote/ · L0"] --> C
     C --> D["ht/developer/ · L2<br/>HydrologicalTwin"]
     D --> S["services/ · L3"]
     S --> DOM["domain/<br/>Compartment"]
@@ -56,6 +57,7 @@ per CaWaQS-ViZ operation; the `htas` command line calls the client. See
 | Layer | Package | Purpose |
 |---|---|---|
 | L0 | `cli/` | Command line: collects arguments, calls the client, prints |
+| L0 | `remote/` | HTTP server: one preloaded client, independent of `cli/` ([remote.md](remote.md)) |
 | L1 | `ht/client/` | One method per operation, chaining the verbs; `*Result` types |
 | L2 | `ht/developer/` | The facade, its verbs, their dispatch on `kind`; `*Request`/`*Response` types |
 | L3 | `services/` | Operations, with no global state |
@@ -113,5 +115,6 @@ A verb called before the state it needs raises `InvalidStateError`.
 
 ## Transport
 
-HTAS has no web framework and no HTTP interface. The Python API and the
-`htas` command line are its only contracts.
+HTAS has three contracts: the Python API, the `htas` command line and the
+HTTP server of `remote/` ([remote.md](remote.md)). FastAPI and uvicorn are
+imported by `remote/` only, and only in the `server` pixi environment.

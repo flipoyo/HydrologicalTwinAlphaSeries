@@ -7,11 +7,6 @@ that machine; only the result file does.
 
 Today it exposes one operation: `mask_internal_values` in GeoPackage mode.
 
-> **Documentation lag.** Until this branch is merged,
-> [api_capabilities.md](api_capabilities.md) and
-> [canonical_monolith.md](canonical_monolith.md) still say that HTAS has no
-> HTTP interface. This page is the reference for the server in the meantime.
-
 ## Where it sits
 
 `remote/` is an **L0 adapter**, beside the `cli/` command line and
@@ -64,14 +59,36 @@ regime          = "Transient"
 "WATBAL_RES1" = "/data/gis/watbal.shp"
 
 [server]
-work_root = "/data/remote_work"   # created if absent
-host      = "127.0.0.1"           # default
-port      = 8000                  # default
+work_root      = "/home/<login>/twin/<account>/remote_work"  # created if absent
+temp_directory = "/data/twin/<account>/htas_cache"           # default <work_root>/cache
+host           = "127.0.0.1"                                 # default
+port           = 8000                                        # default
 ```
 
 Required: `project_name`, `out_caw`, `geometry_config`, `start_year`,
 `end_year` and `work_root`. A relative path is read from the folder of the
 config file.
+
+`temp_directory` is where the twin keeps the `.npy` files it decodes from the
+CaWaQS binaries. It defaults to `<work_root>/cache` and may not be `out_caw`
+or a folder inside it: **the server writes nothing under the CaWaQS outputs**,
+so a restored release stays as it was restored.
+
+## Where the server writes on a host
+
+On a host administered by adminSys, each twin has three places (one per
+`<account>`, the twin's account):
+
+| Place | Holds | The server's files there |
+|---|---|---|
+| `/var/twin/<account>` | sensitive data | nothing: the server reads no sensitive data |
+| `/data/twin/<account>` | development data and the published `.bin` | `out_caw` (read only), the geometry and GIS layers (read only), `temp_directory` (the `.npy` cache, derived from the `.bin`) |
+| `/home/<login>/twin/<account>` | the twin's answer to a person | `work_root`: each request's `<request_id>/out/*.gpkg` and `<request_id>/tmp` |
+
+The GeoPackage is the answer to the person who asked, so `work_root` is in
+that person's place. In the proof of concept one person runs the server for
+themselves, so `<login>` is that person. `htas-server.toml` may sit in either
+`/data/twin/<account>` or the person's place: it holds no secret.
 
 ## Starting it
 
@@ -84,12 +101,16 @@ The twin is configured and loaded **before** the socket opens. If that fails
 (missing OUT_CAW directory, bad geometry config, unreadable layer), the error
 is logged and the process exits with status 1.
 
-The server needs `FastAPI` and `uvicorn`, which HTAS does not declare. In
-CaWaQS-ViZ they come with the `server` pixi environment:
+The server needs `FastAPI` and `uvicorn`. HTAS declares them in its `server`
+pixi environment (and in the `server` extra of `pyproject.toml`), so nothing is
+installed by hand:
 
 ```text
-pixi run -e server serve --config htas-server.toml
+pixi run serve --config htas-server.toml
 ```
+
+The serve task lives in the `server` environment, so pixi runs it there.
+CaWaQS-ViZ has its own `server` environment with the same task.
 
 ## Reaching it: the SSH tunnel
 
@@ -101,6 +122,17 @@ ssh -N -L 8000:localhost:8000 <server>
 ```
 
 then talk to `http://localhost:8000`.
+
+### Who may call it
+
+Binding `127.0.0.1` keeps the server off the network, but on a host shared by
+several twins and levels **any local account can reach the port**. For the
+proof of concept (step 0 of the road to HTBS) this is **accepted**: the hosts
+are HTB1 and MOLO1, their accounts are known, and the served outputs are not
+sensitive data. Before a host serves a twin to people of different levels,
+the server must bind a Unix socket that only the twin's groups can open, or
+authenticate its callers; that choice is made with the levels of the host,
+not here.
 
 ## Endpoints
 
@@ -135,7 +167,7 @@ name. Calls to the twin run one at a time.
   "gpkg": {"filename": "BONNET_test_InternalValues_1990_2000.gpkg", "size_bytes": 412345},
   "entries": [{"compartment": "WATBAL", "layer_name": "BONNET_test_WATBAL_cells"}],
   "weighted": true,
-  "htas_version": "1.2.5"
+  "htas_version": "1.3.0"
 }
 ```
 
@@ -159,4 +191,4 @@ A failed request leaves no folder behind.
 
 `tests/unit/remote/` tests the config reader, the wire format and the
 application (the last one around a fake client, skipped where `FastAPI` is
-absent). `tests/unit/test_remote_layering.py` enforces the import rule.
+absent; `pixi run -e server test` runs it). `tests/unit/test_remote_layering.py` enforces the import rule.
