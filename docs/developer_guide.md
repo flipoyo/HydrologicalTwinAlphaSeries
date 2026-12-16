@@ -59,6 +59,7 @@ Imports point downward only: a package never imports one above it.
 | Layer | Package | Holds |
 |---|---|---|
 | L0 | `cli/` | The `htas` command line. `__init__.py` holds the parser and `COMMANDS`, the one registry of commands; `twin.py` the `detect` and `describe` commands; `operations.py` the commands that mirror the nine client operations, from one table of options; `dev.py` the `htas-dev` command line, generated from the request dataclasses and the kinds registry; `project.py` reads and writes `htas.toml` and builds the client or the twin; `runner.py` parses, runs and maps errors; `suggest.py` the "did you mean"; `exit_codes.py` the exit codes. Each command calls one `HydrologicalTwinClient` method and prints. |
+| L0 | `remote/` | The HTTP server, beside `cli/` and independent of it ([remote.md](remote.md)). `config.py` reads `htas-server.toml` and builds the one client; `wire.py` the JSON shapes, as pure functions; `app.py` the routes (`create_app`); `__main__.py` the entry point. FastAPI and uvicorn are imported only here. |
 | L1 | `ht/client/` | `HydrologicalTwinClient` (`hydrological_twin_client.py`), one method per CaWaQS-ViZ operation. `operations_client.py` chains the verbs of L2 for each operation (`run_budget_barplot`, ...). `api_types.py` holds the `*Result` dataclasses. |
 | L2 | `ht/developer/` | `HydrologicalTwin` (`hydrological_twin_developer.py`), the facade and its nine verbs. `dispatch.py` routes each verb on its `kind`; `kinds.py` is the registry of the dispatching verbs, their kinds and request types, which `describe` and `htas-dev` read; `handlers.py` holds the computations it calls; `api_types.py` the `*Request` and `*Response` dataclasses and `TwinState`. |
 | L3 | `services/public/` | The operators: `temporal.py` (`Temporal`: reading CaWaQS binaries, the `.npy` cache, temporal aggregation), `spatial.py` (`Spatial`), `budget.py` (`Budget`), `vec_operator.py` (`Operator`, `Extractor`, `Comparator`), `renderer.py` (`Renderer`), `polygon_mask.py`, `geodata_assembly.py`, `twin_io.py` (reads over the twin's state), `io_types.py`, `metrics_spec.py`, `automatic_detection_config.py` (detection), `file_geo_provider.py` (`FileGeoProvider`). |
@@ -83,6 +84,7 @@ flowchart TD
     disk_out[("files written<br/><i>PNG · PDF · HTML · GeoPackage · .npy</i>")]
 
     cli["cli/ · L0<br/><i>htas</i>"]
+    remote["remote/ · L0<br/><i>HTTP server</i>"]
     client["ht/client/ · L1<br/><i>HydrologicalTwinClient<br/>operations_client</i>"]
     dev["ht/developer/ · L2<br/><i>HydrologicalTwin<br/>dispatch · handlers</i>"]
     svc["services/ · L3<br/><i>Temporal · Spatial · Budget<br/>Operator · Renderer · writers</i>"]
@@ -90,6 +92,8 @@ flowchart TD
     base["config/ · tools/"]
 
     consumer --> cli
+    consumer -- "HTTP, SSH tunnel" --> remote
+    remote --> client
     consumer --> client
     cli --> client
     client --> dev
@@ -102,7 +106,7 @@ flowchart TD
     svc -- "writes" --> disk_out
 ```
 
-- A consumer reaches HTAS through `cli/` or `ht/client/`. Developers may
+- A consumer reaches HTAS through `cli/`, `remote/` or `ht/client/`. Developers may
   call `HydrologicalTwin` directly.
 - `domain/` depends only on `config/` and `tools/`, so the entity model
   stays usable without the facade.
